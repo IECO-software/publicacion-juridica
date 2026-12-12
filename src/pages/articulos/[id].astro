@@ -1,0 +1,339 @@
+---
+import { getCollection, render } from "astro:content";
+import type { CollectionEntry } from "astro:content";
+import { rutaCategoria } from "../../lib/categorias";
+
+interface Props {
+  article: CollectionEntry<"articulos">;
+}
+
+export async function getStaticPaths() {
+  const articles = await getCollection("articulos", ({ data }) => !data.draft);
+
+  return articles.map((article) => ({
+    params: { id: article.id },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+const { Content, headings } = await render(article);
+const {
+  title,
+  subtitle,
+  description,
+  author,
+  pubDate,
+  category,
+  updatedDate,
+  abstract,
+  introduction,
+  legislation,
+  jurisprudence,
+  bibliography,
+  conclusion,
+} = article.data;
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("es-AR", { dateStyle: "long", timeZone: "UTC" });
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="author" content={author} />
+    <meta name="theme-color" content="#f7f6f2" />
+    <title>{title} — IURIS PRAXIS</title>
+    <link rel="icon" type="image/svg+xml" href="/brand/symbol.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Volver al inicio">
+        <img class="brand-mark" src="/brand/symbol.svg" alt="" width="42" height="42" />
+        <span class="brand-name">
+          <strong>IURIS PRAXIS</strong>
+          <small aria-label="Revista Jurídica Interdisciplinaria">REVISTA JURÍDICA</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Navegación principal">
+        <a href="/">Inicio</a>
+        <a href="/articulos/">Publicaciones</a>
+        <a href="/categorias/">Categorías</a>
+      </nav>
+    </header>
+
+    <main>
+      <article>
+        <header class="article-heading">
+          <a class="category" href={rutaCategoria(category)}>{category}</a>
+          <h1>{title}</h1>
+          {subtitle && <p class="subtitle">{subtitle}</p>}
+          <p class="description">{description}</p>
+          <div class="metadata">
+            <span>{author}</span>
+            <span aria-hidden="true">·</span>
+            <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+            {updatedDate && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>Actualizado el {formatDate(updatedDate)}</span>
+              </>
+            )}
+          </div>
+        </header>
+
+        <section class="abstract" aria-labelledby="abstract-title">
+          <h2 id="abstract-title">Resumen ejecutivo</h2>
+          <p>{abstract}</p>
+        </section>
+
+        {headings.length > 0 && (
+          <nav class="table-of-contents" aria-labelledby="contents-title">
+            <h2 id="contents-title">Índice de contenidos</h2>
+            <ol>
+              {headings.map((heading) => (
+                <li class:list={{ nested: heading.depth > 2 }}>
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+
+        {introduction && (
+          <section class="article-section" aria-labelledby="introduction-title">
+            <h2 id="introduction-title">Introducción</h2>
+            <p>{introduction}</p>
+          </section>
+        )}
+
+        <section class="article-content" aria-label="Desarrollo del artículo">
+          <Content />
+        </section>
+
+        <section class="references" aria-labelledby="legislation-title">
+          <h2 id="legislation-title">Legislación relacionada</h2>
+          {legislation.length > 0 ? (
+            <ul>
+              {legislation.map((reference) => (
+                <li>
+                  {reference.url
+                    ? <a href={reference.url} target="_blank" rel="noopener noreferrer">{reference.citation}</a>
+                    : reference.citation}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="no-references">No se incluyen referencias legislativas en este artículo.</p>
+          )}
+        </section>
+
+        <section class="references" aria-labelledby="jurisprudence-title">
+          <h2 id="jurisprudence-title">Jurisprudencia relacionada</h2>
+          {jurisprudence.length > 0 ? (
+            <ul>
+              {jurisprudence.map((reference) => (
+                <li>
+                  {reference.url
+                    ? <a href={reference.url} target="_blank" rel="noopener noreferrer">{reference.citation}</a>
+                    : reference.citation}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="no-references">No se incluyen referencias jurisprudenciales en este artículo.</p>
+          )}
+        </section>
+
+        <section class="references" aria-labelledby="bibliography-title">
+          <h2 id="bibliography-title">Bibliografía y doctrina</h2>
+          {bibliography.length > 0 ? (
+            <ul>
+              {bibliography.map((reference) => (
+                <li>
+                  {reference.url
+                    ? <a href={reference.url} target="_blank" rel="noopener noreferrer">{reference.citation}</a>
+                    : reference.citation}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="no-references">No se incluyen referencias bibliográficas en este artículo.</p>
+          )}
+        </section>
+
+        {conclusion && (
+          <section class="article-section conclusion" aria-labelledby="conclusion-title">
+            <h2 id="conclusion-title">Conclusión</h2>
+            <p>{conclusion}</p>
+          </section>
+        )}
+
+        <div class="article-navigation">
+          <a href={rutaCategoria(category)}>Más publicaciones de {category} <span>↗</span></a>
+          <a href="/articulos/">Todas las publicaciones <span>↗</span></a>
+        </div>
+      </article>
+    </main>
+
+    <footer>
+      <a href="/articulos/">← Volver al listado de publicaciones</a>
+    </footer>
+  </body>
+</html>
+
+<style>
+  :root {
+    --paper: #f7f6f2;
+    --ink: #20201e;
+    --muted: #77756f;
+    --line: #dedcd4;
+    --accent: #773e42;
+    --serif: "Playfair Display", Georgia, serif;
+    --sans: "DM Sans", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    max-width: 1320px;
+    min-height: 100vh;
+    margin: auto;
+    padding: 0 48px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--accent); }
+  .site-header {
+    min-height: 94px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 13px; }
+  .brand-mark {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    color: var(--paper);
+    font: 600 26px var(--serif);
+  }
+  .brand-name { display: flex; flex-direction: column; gap: 5px; }
+  .brand-name strong { font-size: 12px; letter-spacing: .12em; }
+  .brand-name small { color: var(--muted); font-size: 8px; letter-spacing: .13em; }
+  .site-nav { display: flex; gap: 22px; font-size: 11px; }
+  main { max-width: 800px; margin: auto; padding: 85px 0 100px; }
+  .article-heading { padding-bottom: 34px; border-bottom: 1px solid var(--line); }
+  .category {
+    color: var(--accent);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 20px 0 16px;
+    font: 500 clamp(38px, 6vw, 64px)/1.18 var(--serif);
+    letter-spacing: -.04em;
+  }
+  .subtitle {
+    margin: -4px 0 14px;
+    font: 400 clamp(18px, 2.5vw, 23px)/1.5 var(--serif);
+  }
+  .description { color: var(--muted); font-size: 14px; line-height: 1.8; }
+  .metadata { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 10px; }
+  .abstract, .article-section, .references, .table-of-contents {
+    max-width: 720px;
+    margin: 34px auto 0;
+  }
+  .abstract {
+    padding: 24px 28px;
+    border-left: 2px solid var(--accent);
+    background: #eeece5;
+  }
+  .abstract h2, .article-section h2, .references h2, .table-of-contents h2 {
+    margin: 0 0 12px;
+    font: 500 23px/1.35 var(--serif);
+  }
+  .abstract p, .article-section p, .references li {
+    margin: 0;
+    color: #4f4d48;
+    font-size: 14px;
+    line-height: 1.9;
+  }
+  .table-of-contents {
+    padding: 22px 26px;
+    border: 1px solid var(--line);
+  }
+  .table-of-contents ol { margin: 0; padding-left: 20px; }
+  .table-of-contents li { padding: 4px 0; color: var(--muted); font-size: 12px; }
+  .table-of-contents li.nested { margin-left: 16px; }
+  .article-content { max-width: 720px; margin: 38px auto 0; }
+  .article-content {
+    font-size: 15px;
+    line-height: 1.9;
+  }
+  .article-content :global(h1) { display: none; }
+  .article-content :global(h2) {
+    margin: 2em 0 .7em;
+    font: 500 30px/1.3 var(--serif);
+  }
+  .article-content :global(h3) {
+    margin: 1.8em 0 .6em;
+    font: 500 23px/1.35 var(--serif);
+  }
+  .article-content :global(p) { margin: 0 0 1.3em; }
+  .article-content :global(blockquote) {
+    margin: 0 0 2em;
+    padding: 16px 20px;
+    border-left: 2px solid var(--accent);
+    background: #eeece5;
+    color: var(--muted);
+  }
+  .article-content :global(blockquote p) { margin: 0; }
+  .references ul { margin: 0; padding-left: 20px; }
+  .references li { padding: 5px 0; }
+  .no-references { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+  .references a { text-decoration: underline; text-underline-offset: 3px; }
+  .article-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin-top: 45px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+  }
+  .article-navigation a { padding-bottom: 6px; border-bottom: 1px solid var(--ink); }
+  footer {
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 0 22px; }
+    .site-header { min-height: 78px; gap: 12px; }
+    .brand-mark { width: 36px; height: 36px; font-size: 22px; }
+    .brand-name strong { font-size: 10px; }
+    .brand-name small { font-size: 7px; }
+    .site-nav { gap: 10px; font-size: 9px; }
+    main { padding: 65px 0 80px; }
+    .article-content { font-size: 14px; }
+    .abstract { padding: 20px; }
+    .abstract, .article-section, .references, .table-of-contents, .article-content { margin-top: 28px; }
+  }
+</style>

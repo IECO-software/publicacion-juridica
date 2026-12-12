@@ -1,0 +1,197 @@
+---
+import { getCollection } from "astro:content";
+import { CATEGORIAS, rutaCategoria } from "../../lib/categorias";
+
+const articles = (await getCollection("articulos", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const description = "Artículos y ensayos de análisis jurídico.";
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("es-AR", { dateStyle: "long", timeZone: "UTC" });
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="author" content="Isaac Edgar Camacho" />
+    <meta name="theme-color" content="#f7f6f2" />
+    <title>Publicaciones — IURIS PRAXIS</title>
+    <link rel="icon" type="image/svg+xml" href="/brand/symbol.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Volver al inicio">
+        <img class="brand-mark" src="/brand/symbol.svg" alt="" width="42" height="42" />
+        <span class="brand-name">
+          <strong>IURIS PRAXIS</strong>
+          <small aria-label="Revista Jurídica Interdisciplinaria">REVISTA JURÍDICA</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Navegación principal">
+        <a href="/">Inicio</a>
+        <a href="/categorias/">Categorías</a>
+      </nav>
+    </header>
+
+    <main>
+      <header class="page-heading">
+        <span class="eyebrow">PUBLICACIÓN INDEPENDIENTE · ARGENTINA</span>
+        <h1>Publicaciones<span>.</span></h1>
+        <p>{description}</p>
+      </header>
+
+      <nav class="category-index" aria-label="Filtrar publicaciones por categoría">
+        {CATEGORIAS.map((category) => (
+          <a href={rutaCategoria(category)}>{category}</a>
+        ))}
+      </nav>
+
+      {articles.length > 0 ? (
+        <section class="article-list" aria-label="Listado de publicaciones">
+          {articles.map((article) => (
+            <article class="article-card">
+              <a class="category" href={rutaCategoria(article.data.category)}>{article.data.category}</a>
+              <h2><a href={`/articulos/${article.id}/`}>{article.data.title}</a></h2>
+              {article.data.subtitle && <p class="subtitle">{article.data.subtitle}</p>}
+              <p>{article.data.description}</p>
+              <div class="metadata">
+                <span>{article.data.author}</span>
+                <span aria-hidden="true">·</span>
+                <time datetime={article.data.pubDate.toISOString()}>
+                  {formatDate(article.data.pubDate)}
+                </time>
+              </div>
+            </article>
+          ))}
+        </section>
+      ) : (
+        <p class="empty-state">Todavía no hay publicaciones disponibles. Próximamente, nuevos análisis y ensayos.</p>
+      )}
+    </main>
+
+    <footer>© 2026 — PUBLICACIÓN INDEPENDIENTE · ARGENTINA</footer>
+  </body>
+</html>
+
+<style>
+  :root {
+    --paper: #f7f6f2;
+    --white: #fffefa;
+    --ink: #20201e;
+    --muted: #77756f;
+    --line: #dedcd4;
+    --accent: #773e42;
+    --serif: "Playfair Display", Georgia, serif;
+    --sans: "DM Sans", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    max-width: 1320px;
+    min-height: 100vh;
+    margin: auto;
+    padding: 0 48px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--accent); }
+
+  .site-header {
+    min-height: 94px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand { display: flex; align-items: center; gap: 13px; }
+  .brand-mark {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    color: var(--paper);
+    font: 600 26px var(--serif);
+  }
+
+  .brand-name { display: flex; flex-direction: column; gap: 5px; }
+  .brand-name strong { font-size: 12px; letter-spacing: .12em; }
+  .brand-name small { color: var(--muted); font-size: 8px; letter-spacing: .13em; }
+  .site-nav { display: flex; gap: 20px; font-size: 11px; }
+
+  main { max-width: 900px; margin: auto; padding: 85px 0 110px; }
+  .page-heading { padding-bottom: 38px; border-bottom: 1px solid var(--line); }
+  .eyebrow, .category {
+    color: var(--accent);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 20px 0 12px;
+    font: 500 clamp(42px, 6vw, 66px)/1.15 var(--serif);
+    letter-spacing: -.04em;
+  }
+  h1 span { color: var(--accent); }
+  .page-heading p, .article-card > p, .empty-state {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .page-heading p { margin: 0; }
+  .category-index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .category-index a {
+    padding: 8px 11px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 10px;
+  }
+  .category-index a:hover { border-color: var(--accent); color: var(--accent); }
+  .article-card { padding: 32px 0; border-bottom: 1px solid var(--line); }
+  .article-card h2 {
+    margin: 12px 0 10px;
+    font: 500 clamp(24px, 3vw, 32px)/1.3 var(--serif);
+  }
+  .article-card .subtitle { margin: -4px 0 8px; color: var(--ink); }
+  .article-card > p { max-width: 690px; margin-bottom: 16px; }
+  .metadata { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 10px; }
+  .empty-state { padding: 35px 0; }
+  footer {
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 8px;
+    letter-spacing: .1em;
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 0 22px; }
+    .site-header { min-height: 78px; }
+    .site-nav { gap: 12px; }
+    .brand-mark { width: 36px; height: 36px; font-size: 22px; }
+    .brand-name strong { font-size: 10px; }
+    .brand-name small { font-size: 7px; }
+    main { padding: 65px 0 80px; }
+  }
+</style>

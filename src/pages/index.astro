@@ -1,16 +1,875 @@
+
 ---
+import { getCollection } from "astro:content";
+import { CATEGORIAS, rutaCategoria } from "../lib/categorias";
+
+const siteName = "IURIS PRAXIS";
+const author = "Isaac Edgar Camacho";
+const description =
+  "IURIS PRAXIS, Revista Jurídica Interdisciplinaria. Comprender el derecho. Interpretar la sociedad.";
+const articles = (await getCollection("articulos", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const featuredArticle = articles.find((article) => article.data.featured);
+const recentArticles = articles
+  .filter((article) => article.id !== featuredArticle?.id)
+  .slice(0, 3);
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("es-AR", { dateStyle: "long", timeZone: "UTC" });
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="author" content={author} />
+    <meta name="theme-color" content="#f7f6f2" />
+    <title>{siteName} — {author}</title>
+    <link rel="icon" type="image/svg+xml" href="/brand/symbol.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <header class="header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="Inicio">
+          <img class="brand-mark" src="/brand/symbol.svg" alt="" width="42" height="42" />
+          <span class="brand-name">
+            <strong>{siteName}</strong>
+            <small aria-label="Revista Jurídica Interdisciplinaria">REVISTA JURÍDICA</small>
+          </span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Navegación principal">
+          <a href="#publicaciones">Publicaciones</a>
+          <a href="#areas">Áreas del derecho</a>
+          <a href="/categorias/">Categorías</a>
+          <a href="#autor">Sobre el autor</a>
+          <a href="mailto:contacto@publicacionjuridica.com" class="nav-contact">Contacto ↗</a>
+        </nav>
+
+        <details class="mobile-nav">
+          <summary aria-label="Abrir menú">Menú <span>☰</span></summary>
+          <nav aria-label="Navegación móvil">
+            <a href="#publicaciones">Publicaciones</a>
+            <a href="#areas">Áreas del derecho</a>
+            <a href="/categorias/">Categorías</a>
+            <a href="#autor">Sobre el autor</a>
+            <a href="mailto:contacto@publicacionjuridica.com">Contacto</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-content">
+          <div class="eyebrow">
+            <span class="eyebrow-line"></span>
+            UN ESPACIO DE REFLEXIÓN JURÍDICA
+          </div>
+
+          <h1>
+            Pensar el derecho.<br />
+            <em>Comprender</em> sus<br />
+            transformaciones.
+          </h1>
+
+          <p class="hero-description">
+            Un espacio dedicado al estudio, la investigación y el análisis
+            crítico de las instituciones jurídicas. Legislación, doctrina y
+            jurisprudencia abordadas con rigor y perspectiva práctica.
+          </p>
+
+          <a href="#publicaciones" class="primary-link">
+            Explorar publicaciones <span>↗</span>
+          </a>
+        </div>
+
+        <div class="hero-aside">
+          <div class="vertical-label">ESTUDIO · INVESTIGACIÓN · DERECHO</div>
+          <div class="hero-index">
+            <span>01</span>
+            <span>ARGENTINA — 2026</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="manifesto">
+        <div class="manifesto-label">01 / PROPÓSITO</div>
+        <div class="manifesto-content">
+          <p>
+            El derecho no es solamente un conjunto de normas:
+            es también una construcción histórica, social e intelectual
+            que exige <strong>estudio, interpretación y pensamiento crítico.</strong>
+          </p>
+        </div>
+      </section>
+
+      <section class="publications section" id="publicaciones">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">02 / PRODUCCIÓN INTELECTUAL</div>
+            <h2>Publicaciones<span>.</span></h2>
+          </div>
+          <span class="section-note">ARTÍCULOS Y ENSAYOS</span>
+        </div>
+
+        {featuredArticle && (
+          <article class="featured">
+            <div class="featured-visual" aria-hidden="true">
+              <span class="featured-number">01</span>
+              <div class="featured-symbol">§</div>
+              <span class="featured-caption">ESTUDIO DEL DERECHO</span>
+            </div>
+
+            <div class="featured-content">
+              <span class="category">ARTÍCULO DESTACADO · {featuredArticle.data.category}</span>
+              <h3>
+                <a href={`/articulos/${featuredArticle.id}/`}>{featuredArticle.data.title}</a>
+              </h3>
+              <p>{featuredArticle.data.description}</p>
+              <span class="coming-soon">
+                {featuredArticle.data.author} · {formatDate(featuredArticle.data.pubDate)}
+              </span>
+            </div>
+          </article>
+        )}
+
+        {recentArticles.length > 0 ? (
+          <div class="publication-grid">
+            {recentArticles.map((article, index) => (
+              <article class="publication-card">
+                <span class="card-number">
+                  {String(index + 1).padStart(2, "0")} — {article.data.category.toUpperCase()}
+                </span>
+                <h3><a href={`/articulos/${article.id}/`}>{article.data.title}</a></h3>
+                <p>{article.data.description}</p>
+                <span class="card-status">
+                  {article.data.author} · {formatDate(article.data.pubDate)}
+                </span>
+              </article>
+            ))}
+          </div>
+        ) : !featuredArticle ? (
+          <p class="editorial-note">
+            Las publicaciones se incorporarán a este espacio a medida que se encuentren disponibles.
+          </p>
+        ) : null}
+
+        <a class="all-publications" href="/articulos/">Consultar todas las publicaciones <span>↗</span></a>
+      </section>
+
+      <section class="areas section" id="areas">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">03 / CAMPOS DE ESTUDIO</div>
+            <h2>Áreas del derecho<span>.</span></h2>
+          </div>
+          <span class="section-note">ÁREAS TEMÁTICAS</span>
+        </div>
+
+        <div class="areas-list">
+          {CATEGORIAS.map((category, index) => (
+            <a href={rutaCategoria(category)}>
+              <span class="area-index">{String(index + 1).padStart(2, "0")}</span>
+              <span class="area-name">{category}</span>
+              <span class="area-arrow" aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section class="author section" id="autor">
+        <div class="author-label">
+          <div class="eyebrow">04 / DIRECCIÓN EDITORIAL</div>
+          <div class="author-monogram">IC.</div>
+        </div>
+
+        <div class="author-content">
+          <span class="category">AUTOR Y RESPONSABLE EDITORIAL</span>
+          <h2>{author}<span>.</span></h2>
+          <p>
+            Este espacio reúne trabajos, investigaciones y reflexiones sobre
+            distintas áreas del derecho. Su propósito es contribuir al estudio
+            y a la difusión del conocimiento jurídico mediante publicaciones
+            fundamentadas y accesibles.
+          </p>
+          <a href="mailto:contacto@publicacionjuridica.com" class="text-link">
+            Ponerse en contacto <span>↗</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="closing">
+        <span class="eyebrow">CONOCIMIENTO JURÍDICO</span>
+        <p>Estudiar. Interpretar. <em>Comprender.</em></p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-top">
+        <a class="brand footer-brand" href="/">
+          <img class="brand-mark" src="/brand/symbol.svg" alt="" width="42" height="42" />
+          <span class="brand-name">
+            <strong>{siteName}</strong>
+            <small aria-label="Revista Jurídica Interdisciplinaria">REVISTA JURÍDICA</small>
+          </span>
+        </a>
+        <span class="footer-author">{author}</span>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 — TODOS LOS DERECHOS RESERVADOS</span>
+        <span>REVISTA JURÍDICA INTERDISCIPLINARIA</span>
+      </div>
+    </footer>
+  </body>
 </html>
+
+<style>
+  :root {
+    --paper: #f7f6f2;
+    --white: #fffefa;
+    --ink: #20201e;
+    --muted: #77756f;
+    --line: #dedcd4;
+    --accent: #773e42;
+    --serif: "Playfair Display", Georgia, serif;
+    --sans: "DM Sans", Arial, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .header {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .header-inner {
+    max-width: 1320px;
+    min-height: 94px;
+    margin: auto;
+    padding: 0 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+
+  .brand-mark {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    color: var(--paper);
+    font: 600 26px var(--serif);
+  }
+
+  .brand-name {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .brand-name strong {
+    font-size: 12px;
+    letter-spacing: .12em;
+  }
+
+  .brand-name small {
+    font-size: 8px;
+    color: var(--muted);
+    letter-spacing: .13em;
+  }
+
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 34px;
+    font-size: 11px;
+  }
+
+  .desktop-nav a,
+  .mobile-nav a {
+    transition: color .2s ease;
+  }
+
+  .desktop-nav a:hover,
+  .mobile-nav a:hover {
+    color: var(--accent);
+  }
+
+  .nav-contact {
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 5px;
+  }
+
+  .mobile-nav {
+    display: none;
+  }
+
+  .hero {
+    max-width: 1320px;
+    min-height: 610px;
+    margin: auto;
+    padding: 110px 48px 90px;
+    display: grid;
+    grid-template-columns: 1fr 100px;
+    align-items: end;
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--accent);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .17em;
+  }
+
+  .eyebrow-line {
+    width: 28px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1, h2, h3, p {
+    margin-top: 0;
+  }
+
+  .hero h1 {
+    margin: 36px 0 25px;
+    font: 500 clamp(48px, 6.5vw, 86px)/1.12 var(--serif);
+    letter-spacing: -.045em;
+  }
+
+  .hero h1 em,
+  .closing em {
+    color: var(--accent);
+    font-weight: 400;
+  }
+
+  .hero-description {
+    max-width: 570px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.9;
+  }
+
+  .primary-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 34px;
+    margin-top: 26px;
+    padding: 17px 20px;
+    background: var(--ink);
+    color: var(--white);
+    font-size: 11px;
+    transition: background .2s ease;
+  }
+
+  .primary-link:hover {
+    background: var(--accent);
+  }
+
+  .hero-aside {
+    height: 340px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: end;
+  }
+
+  .vertical-label {
+    writing-mode: vertical-rl;
+    color: var(--muted);
+    font-size: 8px;
+    letter-spacing: .18em;
+  }
+
+  .hero-index {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: right;
+    color: var(--muted);
+    font-size: 8px;
+    letter-spacing: .12em;
+  }
+
+  .hero-index span:first-child {
+    color: var(--accent);
+    font: 26px var(--serif);
+  }
+
+  .manifesto {
+    padding: 78px max(48px, calc((100% - 1224px) / 2));
+    display: grid;
+    grid-template-columns: 1fr 2.5fr;
+    gap: 50px;
+    background: #eeece5;
+  }
+
+  .manifesto-label,
+  .section-note {
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: .14em;
+  }
+
+  .manifesto-content p {
+    max-width: 770px;
+    margin: 0;
+    font: 400 clamp(23px, 3vw, 36px)/1.55 var(--serif);
+  }
+
+  .manifesto-content strong {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .section {
+    max-width: 1320px;
+    margin: auto;
+    padding: 110px 48px;
+  }
+
+  .section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 25px;
+    margin-bottom: 48px;
+  }
+
+  .section-heading h2,
+  .author-content h2 {
+    margin: 15px 0 0;
+    font: 500 clamp(38px, 5vw, 58px)/1.2 var(--serif);
+    letter-spacing: -.035em;
+  }
+
+  .section-heading h2 span,
+  .author-content h2 span {
+    color: var(--accent);
+  }
+
+  .featured {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 350px;
+    background: var(--white);
+    border: 1px solid var(--line);
+  }
+
+  .featured-visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 350px;
+    overflow: hidden;
+    background: #e9e6dd;
+  }
+
+  .featured-visual::before,
+  .featured-visual::after {
+    content: "";
+    position: absolute;
+    border: 1px solid #c9c4b8;
+    border-radius: 50%;
+    width: 280px;
+    height: 280px;
+  }
+
+  .featured-visual::after {
+    width: 210px;
+    height: 210px;
+  }
+
+  .featured-symbol {
+    z-index: 1;
+    color: var(--accent);
+    font: 160px var(--serif);
+  }
+
+  .featured-number,
+  .featured-caption {
+    position: absolute;
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: .15em;
+  }
+
+  .featured-number {
+    top: 25px;
+    left: 25px;
+  }
+
+  .featured-caption {
+    bottom: 25px;
+    left: 25px;
+  }
+
+  .featured-content {
+    padding: 55px;
+    align-self: center;
+  }
+
+  .category {
+    color: var(--accent);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .15em;
+  }
+
+  .featured-content h3 {
+    max-width: 460px;
+    margin: 24px 0 17px;
+    font: 500 34px/1.3 var(--serif);
+  }
+
+  .featured-content p,
+  .publication-card p,
+  .author-content p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.9;
+  }
+
+  .coming-soon,
+  .card-status {
+    display: inline-block;
+    margin-top: 17px;
+    color: var(--muted);
+    font-size: 8px;
+    letter-spacing: .15em;
+  }
+
+  .publication-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 25px;
+  }
+
+  .publication-card {
+    min-height: 245px;
+    padding: 28px;
+    border: 1px solid var(--line);
+  }
+
+  .card-number {
+    color: var(--accent);
+    font-size: 8px;
+    letter-spacing: .12em;
+  }
+
+  .publication-card h3 {
+    margin: 28px 0 12px;
+    font: 500 22px/1.35 var(--serif);
+  }
+
+  .editorial-note {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.7;
+  }
+
+  .featured-content h3 a:hover,
+  .publication-card h3 a:hover {
+    color: var(--accent);
+  }
+
+  .all-publications {
+    display: inline-flex;
+    gap: 30px;
+    margin-top: 28px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--ink);
+    font-size: 11px;
+  }
+
+  .areas {
+    border-top: 1px solid var(--line);
+  }
+
+  .areas-list {
+    border-top: 1px solid var(--line);
+  }
+
+  .areas-list a {
+    display: grid;
+    grid-template-columns: 75px 1fr 30px;
+    align-items: center;
+    min-height: 78px;
+    border-bottom: 1px solid var(--line);
+    transition: padding .2s ease, color .2s ease;
+  }
+
+  .areas-list a:hover {
+    padding-left: 12px;
+    color: var(--accent);
+  }
+
+  .area-index {
+    color: var(--muted);
+    font-size: 9px;
+  }
+
+  .area-name {
+    font: 400 25px var(--serif);
+  }
+
+  .area-arrow {
+    text-align: right;
+  }
+
+  .author {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 70px;
+    border-top: 1px solid var(--line);
+  }
+
+  .author-monogram {
+    margin-top: 35px;
+    color: #e2ded4;
+    font: 140px/.95 var(--serif);
+  }
+
+  .author-content {
+    align-self: center;
+  }
+
+  .author-content h2 {
+    margin: 18px 0;
+    font-size: clamp(34px, 4vw, 48px);
+  }
+
+  .author-content p {
+    max-width: 570px;
+  }
+
+  .text-link {
+    display: inline-flex;
+    gap: 30px;
+    margin-top: 17px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--ink);
+    font-size: 11px;
+  }
+
+  .closing {
+    padding: 90px 24px;
+    background: #eeece5;
+    text-align: center;
+  }
+
+  .closing p {
+    margin: 25px 0 0;
+    font: 400 clamp(30px, 5vw, 52px) var(--serif);
+  }
+
+  .footer {
+    max-width: 1320px;
+    margin: auto;
+    padding: 38px 48px 24px;
+  }
+
+  .footer-top,
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .footer-author {
+    color: var(--muted);
+    font: 16px var(--serif);
+  }
+
+  .footer-bottom {
+    margin-top: 40px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 8px;
+    letter-spacing: .1em;
+  }
+
+  @media (max-width: 800px) {
+    .header-inner {
+      min-height: 78px;
+      padding: 0 22px;
+    }
+
+    .desktop-nav {
+      display: none;
+    }
+
+    .mobile-nav {
+      display: block;
+      position: relative;
+      font-size: 11px;
+    }
+
+    .mobile-nav summary {
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .mobile-nav summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .mobile-nav summary span {
+      margin-left: 7px;
+    }
+
+    .mobile-nav nav {
+      position: absolute;
+      z-index: 5;
+      top: 30px;
+      right: 0;
+      width: 190px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      background: var(--white);
+      border: 1px solid var(--line);
+    }
+
+    .hero {
+      min-height: 560px;
+      padding: 90px 25px 65px;
+      grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+      font-size: clamp(43px, 10vw, 67px);
+    }
+
+    .hero-aside {
+      display: none;
+    }
+
+    .manifesto {
+      padding: 60px 25px;
+      grid-template-columns: 1fr;
+      gap: 25px;
+    }
+
+    .section {
+      padding: 75px 25px;
+    }
+
+    .section-heading {
+      align-items: start;
+      flex-direction: column;
+      margin-bottom: 30px;
+    }
+
+    .featured {
+      grid-template-columns: 1fr;
+    }
+
+    .featured-visual {
+      min-height: 240px;
+    }
+
+    .featured-content {
+      padding: 35px 25px;
+    }
+
+    .featured-content h3 {
+      font-size: 29px;
+    }
+
+    .publication-grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .publication-card {
+      min-height: 190px;
+    }
+
+    .areas-list a {
+      grid-template-columns: 42px 1fr 25px;
+    }
+
+    .area-name {
+      font-size: 21px;
+    }
+
+    .author {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .author-monogram {
+      margin: 25px 0;
+      font-size: 100px;
+    }
+
+    .footer {
+      padding: 35px 25px 22px;
+    }
+
+    .footer-top,
+    .footer-bottom {
+      align-items: start;
+      flex-direction: column;
+    }
+
+    .footer-bottom {
+      line-height: 1.7;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+      transition-duration: .01ms !important;
+    }
+  }
+</style>

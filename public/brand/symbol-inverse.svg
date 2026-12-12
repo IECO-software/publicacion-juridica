@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Símbolo geométrico inverso de Iuris Praxis</title>
+  <rect width="64" height="64" fill="#f7f6f2"/>
+  <g fill="none" stroke="#20201e" stroke-width="1.5">
+    <path d="M12 12h40v40H12z"/>
+    <circle cx="32" cy="32" r="13"/>
+    <path d="M26 26h12v12H26zM32 12v7M52 32h-7M32 52v-7M12 32h7"/>
+  </g>
+</svg>
